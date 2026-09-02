@@ -45,7 +45,7 @@ from torch.optim import Adam
 from torch.optim.lr_scheduler import MultiStepLR
 from torch.utils.data import DataLoader, Dataset
 
-from ..core.manifest import CaseRecord, read_manifest
+from core.manifest import CaseRecord, read_manifest
 from .common import (
     PreparedCase,
     affected_bscans,

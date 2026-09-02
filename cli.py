@@ -8,27 +8,27 @@ from pathlib import Path
 
 import numpy as np
 
-from .baselines.linear import reconstruct_linear
-from .core.artifacts import write_case_artifacts
-from .core.backend import SimpleLamaBackend
-from .core.io import load_volume, save_volume
-from .core.manifest import (
+from baselines.linear import reconstruct_linear
+from core.artifacts import write_case_artifacts
+from core.backend import SimpleLamaBackend
+from core.io import load_volume, save_volume
+from core.manifest import (
     CaseRecord,
     read_manifest,
     resolve_predictions,
     write_manifest,
 )
-from .core.reconstruction import (
+from core.reconstruction import (
     CanonicalConfig,
     CanonicalDepthStackReconstructor,
     ReconstructionResult,
 )
-from .corruption import (
+from corruption import (
     CorruptionConfig,
     apply_synthetic_corruption,
     deterministic_case_seed,
 )
-from .evaluation.evaluator import evaluate_cases
+from evaluation.evaluator import evaluate_cases
 
 
 def _case_output(root: Path, case_id: str) -> Path:
@@ -163,7 +163,7 @@ def command_evaluate(args: argparse.Namespace) -> None:
 
 
 def command_train_vamos(args: argparse.Namespace) -> None:
-    from .baselines.vamos_octa import train_from_manifests
+    from baselines.vamos_octa import train_from_manifests
 
     checkpoint = train_from_manifests(
         args.train_manifest,
@@ -178,7 +178,7 @@ def command_train_vamos(args: argparse.Namespace) -> None:
 
 
 def command_predict_vamos(args: argparse.Namespace) -> None:
-    from .baselines.vamos_octa import predict
+    from baselines.vamos_octa import predict
 
     predict(
         records=read_manifest(args.manifest),
@@ -189,7 +189,7 @@ def command_predict_vamos(args: argparse.Namespace) -> None:
 
 
 def command_train_soad(args: argparse.Namespace) -> None:
-    from .baselines.soad import train_from_manifests
+    from baselines.soad import train_from_manifests
 
     checkpoint = train_from_manifests(
         args.train_manifest,
@@ -205,7 +205,7 @@ def command_train_soad(args: argparse.Namespace) -> None:
 
 
 def command_predict_soad(args: argparse.Namespace) -> None:
-    from .baselines.soad import predict
+    from baselines.soad import predict
 
     predict(
         records=read_manifest(args.manifest),
@@ -216,7 +216,7 @@ def command_predict_soad(args: argparse.Namespace) -> None:
 
 
 def command_prepare_nested_gaps(args: argparse.Namespace) -> None:
-    from .diagnostics.nested_gaps import prepare_nested_gaps
+    from diagnostics.nested_gaps import prepare_nested_gaps
 
     _records, conditions = prepare_nested_gaps(
         manifest_path=args.manifest,
@@ -235,7 +235,7 @@ def command_prepare_nested_gaps(args: argparse.Namespace) -> None:
 
 
 def command_analyze_nested_gaps(args: argparse.Namespace) -> None:
-    from .diagnostics.nested_gaps import analyze_nested_predictions
+    from diagnostics.nested_gaps import analyze_nested_predictions
 
     analyze_nested_predictions(
         manifest_path=args.manifest,
@@ -250,7 +250,7 @@ def command_analyze_nested_gaps(args: argparse.Namespace) -> None:
 
 
 def command_prepare_median_diagnostic(args: argparse.Namespace) -> None:
-    from .diagnostics.consistency import prepare_bscan_median_diagnostic
+    from diagnostics.consistency import prepare_bscan_median_diagnostic
 
     records = prepare_bscan_median_diagnostic(
         manifest_path=args.manifest,
@@ -266,7 +266,7 @@ def command_prepare_median_diagnostic(args: argparse.Namespace) -> None:
 
 
 def command_analyze_consistency(args: argparse.Namespace) -> None:
-    from .diagnostics.consistency import analyze_adjacent_enface_consistency
+    from diagnostics.consistency import analyze_adjacent_enface_consistency
 
     analyze_adjacent_enface_consistency(
         manifest_path=args.manifest,

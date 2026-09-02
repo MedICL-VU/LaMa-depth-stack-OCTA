@@ -48,7 +48,7 @@ from torch.optim import AdamW
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 from torch.utils.data import DataLoader, Dataset, Sampler
 
-from ..core.manifest import CaseRecord, read_manifest
+from core.manifest import CaseRecord, read_manifest
 from .common import (
     PreparedCase,
     affected_bscans,

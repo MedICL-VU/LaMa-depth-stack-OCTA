@@ -32,10 +32,13 @@ baselines = [
 ]
 
 [project.scripts]
-lama-depth-stack = "lama_depth_stack.cli:main"
+lama-depth-stack = "cli:main"
 
 [project.urls]
 Repository = "https://github.com/MedICL-VU/LaMa-depth-stack-OCTA"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/lama_depth_stack"]
+# The source tree is intentionally flat: public modules live at the repository
+# root and the feature areas are top-level packages.  Keep the wheel selection
+# explicit so documentation and other repository files are never installed.
+only-include = ["cli.py", "corruption.py", "baselines", "core", "diagnostics", "evaluation"]

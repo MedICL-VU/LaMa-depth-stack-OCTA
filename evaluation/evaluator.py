@@ -11,9 +11,9 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageDraw
 
-from ..core.io import load_volume
-from ..core.manifest import CaseRecord
-from ..core.reconstruction import compose_missing_only
+from core.io import load_volume
+from core.manifest import CaseRecord
+from core.reconstruction import compose_missing_only
 from .metrics import evaluate_reconstruction
 from .projection import (
     LayerSurfaces,

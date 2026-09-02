@@ -19,15 +19,15 @@ from typing import Any
 
 import numpy as np
 
-from ..core.io import load_volume, save_volume
-from ..core.manifest import (
+from core.io import load_volume, save_volume
+from core.manifest import (
     CaseRecord,
     read_manifest,
     resolve_predictions,
     write_manifest,
 )
-from ..core.reconstruction import compose_missing_only
-from ..evaluation.metrics import pearson_ncc
+from core.reconstruction import compose_missing_only
+from evaluation.metrics import pearson_ncc
 
 DEFAULT_GAP_LENGTHS = (1, 2, 4, 6, 9, 12)
 DEFAULT_CENTER_FRACTIONS = (0.25, 0.50, 0.75)

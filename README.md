@@ -196,7 +196,7 @@ Both workflows save machine-readable CSV summaries and high-resolution plots. Le
 ## Repository Structure
 
 ```text
-src/lama_depth_stack/
+./
   cli.py                 command-line interface
   corruption.py          synthetic corruption protocol
   core/                  I/O, manifests, normalization, backend, reconstruction
