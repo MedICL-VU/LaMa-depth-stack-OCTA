@@ -1,6 +1,6 @@
 # LaMa-depth-stack for Volumetric OCTA Restoration
 
-Reference implementation for **LaMa-depth-stack**, introduced in *Reorienting 2D Inpainting for Robust Volumetric OCTA Restoration* (submitted to SPIE Medical Imaging 2027).
+Reference implementation for **LaMa-depth-stack**, introduced in *Reorienting 2D Inpainting for Robust Volumetric OCTA Restoration* (accepted for oral presentation at SPIE Medical Imaging 2027).
 
 LaMa-depth-stack applies a frozen 2D inpainting prior to a 3D OCTA volume by changing the processing orientation. Given a volume `C` in `(B,Z,W)` order, the method independently restores each fixed-depth en face plane:
 
@@ -31,6 +31,8 @@ Every run records the normalization, axis semantics, checkpoint hash, padding, r
 
 Python 3.10 or 3.11 is recommended.
 
+The LaMa extra requires PyTorch below 2.16 because Big-LaMa loads a TorchScript checkpoint.
+
 ```bash
 git clone https://github.com/MedICL-VU/LaMa-depth-stack-OCTA.git
 cd LaMa-depth-stack-OCTA
@@ -43,7 +45,22 @@ python -m pip install -e '.[lama]'
 Install evaluation, learned-baseline, or diagnostic dependencies only when needed:
 
 ```bash
-python -m pip install -e '.[evaluation,baselines,diagnostics]'
+python -m pip install -e '.[lama,evaluation,baselines,diagnostics]'
+```
+
+The public implementation has been tested with Python 3.11.16 and the following dependency versions.
+
+```text
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+simple-lama-inpainting==0.1.2
+numpy==1.26.4
+Pillow==9.5.0
+opencv-python==4.11.0.86
+tifffile==2026.3.3
+scipy==1.17.1
+lpips==0.1.4
+matplotlib==3.11.2
 ```
 
 ### 2. Prepare one volume and mask
@@ -71,7 +88,7 @@ Paths may be absolute or relative to the manifest file. Ground truth is not requ
 
 ### 3. Provide Big-LaMa
 
-Data, trained baseline weights, and Big-LaMa weights are not distributed. Pass a compatible Big-LaMa checkpoint with `--checkpoint` or set `LAMA_MODEL` once in your shell:
+Data and trained baseline weights are not distributed. Download the [Big-LaMa checkpoint](https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt) from the SimpleLaMa release and pass its path with `--checkpoint` or set `LAMA_MODEL` once in your shell:
 
 ```bash
 export LAMA_MODEL=/path/to/big-lama.pt
@@ -207,4 +224,17 @@ Both workflows save machine-readable CSV summaries and high-resolution plots. Le
 
 ## License and Acknowledgments
 
-This repository is released under the MIT License. LaMa-depth-stack uses the [Big-LaMa](https://github.com/advimman/lama) model through [`simple-lama-inpainting`](https://github.com/enesmsahin/simple-lama-inpainting). The VAMOS-OCTA and SOAD baseline modules adapt MIT-licensed code and retain their upstream notices directly in `baselines/vamos_octa.py` and `baselines/soad.py`. Both methods should be cited when used as comparisons.
+This repository is released under the MIT License. LaMa-depth-stack uses the [Big-LaMa](https://github.com/advimman/lama) model through [`simple-lama-inpainting`](https://github.com/enesmsahin/simple-lama-inpainting). The [VAMOS-OCTA](https://arxiv.org/abs/2602.00995) and [SOAD](https://papers.miccai.org/miccai-2024/683-Paper0736.html) baseline modules adapt MIT-licensed code and retain their upstream notices directly in `baselines/vamos_octa.py` and `baselines/soad.py`. Both methods should be cited when used as comparisons.
+
+## Citation
+
+If you use LaMa-depth-stack in your research, please cite the accepted paper.
+
+```bibtex
+@inproceedings{disanto2027lamadepthstack,
+  title     = {Reorienting {2D} Inpainting for Robust Volumetric {OCTA} Restoration},
+  author    = {DiSanto, Nick and Watson, Jacob and Tao, Yuankai K. and Oguz, Ipek},
+  booktitle = {SPIE Medical Imaging},
+  year      = {2027}
+}
+```

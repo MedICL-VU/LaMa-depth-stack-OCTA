@@ -127,6 +127,10 @@ def evaluate_cases(
             gt.shape == corrupted.shape == combined_mask.shape == prediction_raw.shape
         ):
             raise ValueError(f"Shape mismatch while evaluating `{record.case_id}`.")
+        if not np.isfinite(prediction_raw).all():
+            raise ValueError(f"Non-finite prediction values for `{record.case_id}`.")
+        if not np.isfinite(corrupted).all():
+            raise ValueError(f"Non-finite corrupted values for `{record.case_id}`.")
         if not np.array_equal(combined_mask, full_mask | lateral_mask):
             raise ValueError(
                 f"Combined mask does not equal component-mask union for `{record.case_id}`."
@@ -134,7 +138,10 @@ def evaluate_cases(
 
         # Common composition prevents method-specific observed values from
         # affecting metrics and makes the evaluator safe for raw predictions.
-        prediction = compose_missing_only(corrupted, prediction_raw, combined_mask)
+        # Retain the evaluation protocol's float32 intensity representation.
+        prediction = compose_missing_only(
+            corrupted.astype(np.float32), prediction_raw, combined_mask
+        )
         observed_before = float(
             np.max(
                 np.abs(

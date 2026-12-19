@@ -54,7 +54,7 @@ def reconstruct_linear(
             interpolated_lines += 1
 
     raw_native = scale.invert(raw_prediction_01)
-    final = compose_missing_only(values, raw_native, missing)
+    final = compose_missing_only(corrupted, raw_native, missing)
     metadata = {
         "method": "linear_interpolation",
         "axis_order": "BZW",
@@ -63,7 +63,7 @@ def reconstruct_linear(
         "interpolated_lines": interpolated_lines,
         "lines_without_observed_samples": empty_lines,
         "observed_max_abs_error": float(
-            np.max(np.abs(final[~missing] - values[~missing]))
+            np.max(np.abs(final[~missing] - corrupted[~missing]))
         ),
         "runtime_seconds": float(time.perf_counter() - started),
         "gt_required": False,

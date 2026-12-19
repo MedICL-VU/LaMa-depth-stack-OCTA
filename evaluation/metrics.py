@@ -32,10 +32,18 @@ def normalize_by_gt_max(
         raise ValueError(
             f"GT/prediction shape mismatch: {gt_values.shape}/{prediction_values.shape}."
         )
+    if not np.isfinite(gt_values).all():
+        raise ValueError("GT volume contains non-finite values.")
+    if not np.isfinite(prediction_values).all():
+        raise ValueError("Prediction contains non-finite values.")
     scale = float(np.max(gt_values))
     if not np.isfinite(scale) or scale <= 0:
         raise ValueError(f"Invalid GT maximum: {scale!r}.")
-    return gt_values / scale, prediction_values / scale, scale
+    gt_01 = gt_values / scale
+    prediction_01 = prediction_values / scale
+    if not np.isfinite(gt_01).all() or not np.isfinite(prediction_01).all():
+        raise ValueError("GT-maximum normalization produced non-finite values.")
+    return gt_01, prediction_01, scale
 
 
 def gradient_magnitude(image: np.ndarray) -> np.ndarray:
@@ -50,8 +58,8 @@ def pearson_ncc(reference: np.ndarray, prediction: np.ndarray) -> float:
     second = np.asarray(prediction, dtype=np.float64).ravel()
     if first.size == 0:
         return float("nan")
-    first -= first.mean()
-    second -= second.mean()
+    first = first - first.mean()
+    second = second - second.mean()
     denominator = float(np.sqrt(np.sum(first**2) * np.sum(second**2)))
     if denominator < 1e-12:
         return 1.0 if np.allclose(first, second, atol=1e-8) else 0.0

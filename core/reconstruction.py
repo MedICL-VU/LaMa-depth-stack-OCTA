@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 
 from .backend import BIG_LAMA_SHA256, InpaintBackend, inpaint_plane
+from .io import cast_volume
 from .normalization import (
     ObservedPositiveScale,
     fit_observed_positive_scale,
@@ -67,7 +68,15 @@ def compose_missing_only(
         raise ValueError(
             "Corrupted, raw prediction, and mask must have identical shapes."
         )
-    return np.where(missing, raw, corrupted_arr).astype(np.float32, copy=False)
+    # Float64 cannot represent every 64-bit integer exactly.
+    if (
+        np.issubdtype(corrupted_arr.dtype, np.integer)
+        and corrupted_arr.dtype.itemsize == 8
+    ):
+        final = corrupted_arr.copy()
+        final[missing] = cast_volume(raw[missing], corrupted_arr.dtype)
+        return final
+    return np.where(missing, raw, corrupted_arr)
 
 
 class CanonicalDepthStackReconstructor:
@@ -113,9 +122,9 @@ class CanonicalDepthStackReconstructor:
             max_bottom_crop = max(max_bottom_crop, crop["bottom_padding_cropped"])
             max_right_crop = max(max_right_crop, crop["right_padding_cropped"])
 
-        final = compose_missing_only(corrupted_values, raw_prediction, missing)
+        final = compose_missing_only(corrupted, raw_prediction, missing)
         observed_error = float(
-            np.max(np.abs(final[~missing] - corrupted_values[~missing]))
+            np.max(np.abs(final[~missing] - corrupted[~missing]))
         )
         if observed_error != 0.0:
             raise RuntimeError(

@@ -106,8 +106,14 @@ def edge_padded_stack(volume: np.ndarray, center: int, size: int) -> np.ndarray:
     if size < 1 or size % 2 != 1:
         raise ValueError("B-scan window size must be a positive odd integer.")
     pad = size // 2
-    padded = np.pad(np.asarray(volume), ((pad, pad), (0, 0), (0, 0)), mode="edge")
-    return padded[int(center) : int(center) + size]
+    values = np.asarray(volume)
+    center = int(center)
+    if not 0 <= center < values.shape[0]:
+        raise ValueError("B-scan center is outside the volume.")
+    indices = np.clip(
+        np.arange(center - pad, center + pad + 1), 0, values.shape[0] - 1
+    )
+    return values[indices]
 
 
 def affected_bscans(missing_mask: np.ndarray) -> np.ndarray:

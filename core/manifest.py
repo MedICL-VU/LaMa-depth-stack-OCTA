@@ -66,7 +66,7 @@ def read_manifest(path: Path) -> list[CaseRecord]:
     base = path.resolve().parent
     records: list[CaseRecord] = []
     valid_fields = {field.name for field in fields(CaseRecord)}
-    with path.open(newline="", encoding="utf-8") as handle:
+    with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         if "case_id" not in (reader.fieldnames or []):
             raise ValueError("Manifest must contain a `case_id` column.")
@@ -98,6 +98,9 @@ def write_manifest(path: Path, records: Iterable[CaseRecord]) -> None:
         writer.writeheader()
         for record in records:
             row = asdict(record)
+            for name in PATH_FIELDS:
+                if row[name] is not None:
+                    row[name] = Path(row[name]).expanduser().resolve()
             writer.writerow(
                 {key: "" if value is None else str(value) for key, value in row.items()}
             )
@@ -108,7 +111,7 @@ def read_prediction_manifest(path: Path) -> dict[str, Path]:
 
     base = path.resolve().parent
     predictions: dict[str, Path] = {}
-    with path.open(newline="", encoding="utf-8") as handle:
+    with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         required = {"case_id", "prediction_path"}
         if not required.issubset(reader.fieldnames or []):

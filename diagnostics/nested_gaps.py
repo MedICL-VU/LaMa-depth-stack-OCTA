@@ -78,7 +78,7 @@ def _write_csv(path: Path, rows: Iterable[dict[str, Any]]) -> None:
 
 def _read_conditions(path: Path) -> list[NestedCondition]:
     rows: list[NestedCondition] = []
-    with path.open(newline="", encoding="utf-8") as handle:
+    with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         expected = {
             field.name for field in NestedCondition.__dataclass_fields__.values()
@@ -131,7 +131,7 @@ def _center_definitions(
         }
 
     resolved: dict[str, list[tuple[str, float, int | None]]] = defaultdict(list)
-    with centers_csv.open(newline="", encoding="utf-8") as handle:
+    with centers_csv.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         required = {"case_id", "center_id", "anchor_b"}
         if not required.issubset(reader.fieldnames or []):
@@ -422,6 +422,8 @@ def analyze_nested_predictions(
             raise ValueError(
                 f"Shape mismatch for nested condition {condition.condition_id}."
             )
+        if not np.isfinite(gt_raw).all() or not np.isfinite(corrupted_raw).all():
+            raise ValueError(f"Non-finite input values for {condition.condition_id}.")
         selected_bscans = np.flatnonzero(np.all(full_mask, axis=(1, 2)))
         expected = np.arange(condition.start_b, condition.end_b_exclusive)
         if not np.array_equal(selected_bscans, expected):
@@ -436,6 +438,8 @@ def analyze_nested_predictions(
             )
         gt = gt_raw.astype(np.float32) / gt_max
         corrupted = corrupted_raw.astype(np.float32) / gt_max
+        if not np.isfinite(gt).all() or not np.isfinite(corrupted).all():
+            raise ValueError(f"Non-finite normalized inputs for {condition.condition_id}.")
 
         for method, paths in methods.items():
             raw_prediction = load_volume(paths[condition.condition_id])
@@ -443,7 +447,15 @@ def analyze_nested_predictions(
                 raise ValueError(
                     f"Prediction shape mismatch for {method}/{condition.condition_id}."
                 )
+            if not np.isfinite(raw_prediction).all():
+                raise ValueError(
+                    f"Non-finite prediction values for {method}/{condition.condition_id}."
+                )
             raw_prediction_01 = raw_prediction.astype(np.float32) / gt_max
+            if not np.isfinite(raw_prediction_01).all():
+                raise ValueError(
+                    f"Non-finite normalized prediction for {method}/{condition.condition_id}."
+                )
             prediction = compose_missing_only(corrupted, raw_prediction_01, missing)
             observed_error = float(
                 np.max(np.abs(prediction[~missing] - corrupted[~missing]))
@@ -653,8 +665,9 @@ def _plot_nested_summary(
                 lower = np.asarray([row["ci95_low"] for row in selected], dtype=float)
                 upper = np.asarray([row["ci95_high"] for row in selected], dtype=float)
                 errors = np.vstack([y - lower, upper - y])
-            elif uncertainty in {"std", "sem"}:
-                key = f"{uncertainty}_reconstructed_bscan_ncc"
+            elif uncertainty in {"sd", "std", "sem"}:
+                statistic = "std" if uncertainty == "sd" else uncertainty
+                key = f"{statistic}_reconstructed_bscan_ncc"
                 delta = np.asarray([row[key] for row in selected], dtype=float)
                 errors = np.vstack([delta, delta])
             else:
